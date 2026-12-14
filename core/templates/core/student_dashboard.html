@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | StarLight GlobalTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fc;
+            color: #26344a;
+        }
+
+        header {
+            background: #07152e;
+            color: white;
+            padding: 20px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header a {
+            background: #e9a817;
+            color: #07152e;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #123f75, #07152e);
+            color: white;
+            padding: 35px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            margin-top: 0;
+        }
+
+        .welcome p {
+            line-height: 1.7;
+        }
+
+        .section-title {
+            color: #123f75;
+            margin: 30px 0 18px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        .card h3 {
+            color: #123f75;
+            margin-top: 0;
+        }
+
+        .card p {
+            color: #68758a;
+            line-height: 1.6;
+        }
+
+        .course {
+            border-left: 5px solid #e9a817;
+        }
+
+        footer {
+            background: #07152e;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px;
+                gap: 15px;
+            }
+
+            header h2 {
+                font-size: 17px;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>StarLight GlobalTech</h2>
+    <a href="{% url 'student_logout' %}">Logout</a>
+</header>
+
+<div class="container">
+
+    <section class="welcome">
+        <h1>Welcome, {{ request.user.first_name }}!</h1>
+
+        <p>
+            Welcome to your StarLight GlobalTech learning portal.
+            Your journey towards digital excellence starts here.
+        </p>
+
+        <p>
+            We are delighted to have you as part of our learning community.
+        </p>
+    </section>
+
+    <h2 class="section-title">Your Learning Overview</h2>
+
+    <div class="cards">
+
+
+       <div class="card">
+	    <h3>My Course</h3>
+            <p>{{ profile.course }}</p>
+       </div>
+	
+	<div class="card">
+    	  <h3>My Phone Number</h3>
+    	  <p>{{ profile.phone }}</p>
+	</div>
+
+
+        <div class="card">
+            <h3>Learning Materials</h3>
+            <p>Access lecture notes and learning resources.</p>
+        </div>
+
+        <div class="card">
+            <h3>Online Classes</h3>
+            <p>Information about your online learning sessions.</p>
+        </div>
+
+        <div class="card">
+            <h3>Assignments</h3>
+            <p>View and complete your learning assignments.</p>
+        </div>
+
+        <div class="card">
+            <h3>Announcements</h3>
+            <p>Stay informed about important school updates.</p>
+        </div>
+
+        <div class="card">
+            <h3>My Profile</h3>
+            <p>View your student registration information.</p>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Learning Community</h2>
+
+    <div class="card course">
+        <h3>Build Your Digital Future</h3>
+        <p>
+            StarLight GlobalTech provides physical classroom
+            training and online computer education to help
+            students develop practical digital skills.
+        </p>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 StarLight GlobalTech. All Rights Reserved.
+</footer>
+
+</body>
+</html>

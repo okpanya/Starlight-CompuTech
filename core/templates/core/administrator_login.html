@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administrator Login | StarLight CompuTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f4f9;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo h1 {
+            color: #142b55;
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .logo p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #222;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #142b55;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 48px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #555;
+            font-size: 20px;
+            user-select: none;
+        }
+
+        .error-message {
+            background: #ffe5e5;
+            color: #b00020;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background: #142b55;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-button:hover {
+            background: #203e76;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: #142b55;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .links p {
+            margin-top: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">
+        <h1>⭐ StarLight</h1>
+        <p>COMPUTECH</p>
+    </div>
+
+    <h2>Administrator Login</h2>
+
+    {% if error %}
+        <div class="error-message">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="username">Username</label>
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Enter your username"
+                required
+                autocomplete="username"
+            >
+        </div>
+
+        <div class="form-group">
+
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                >
+
+
+                
+                <span
+                    class="toggle-password"
+                    id="togglePassword"
+                    title="Show password"
+                    onclick="togglePasswordVisibility()"
+                >
+                    <!-- SHOW PASSWORD: Normal eye icon -->
+                    <svg id="eyeOn"
+                         width="21" height="21"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                
+                    <!-- HIDE PASSWORD: Crossed-out eye icon -->
+                    <svg id="eyeOff"
+                         width="21" height="21"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         style="display: none;">
+                
+                        <path d="M3 3l18 18"></path>
+                        <path d="M10.6 10.6a2 2 0 002.8 2.8"></path>
+                        <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 9 7 9 7a15 15 0 01-3 3.8"></path>
+                        <path d="M6.2 6.2C3.5 8 2 12 2 12s4 7 10 7a9.8 9.8 0 004-.8"></path>
+                    </svg>
+                
+                </span>
+
+            </div>
+        </div>
+
+        <button type="submit" class="login-button">
+            Login
+        </button>
+
+    </form>
+
+    <div class="links">
+
+        <p>
+            Forgot your password?
+            <a href="{% url 'administrator_password_reset' %}">
+                Reset Password
+            </a>
+        </p>
+
+        <p>
+            Don't have an account?
+            <a href="{% url 'administrator_signup' %}">
+                Sign Up
+            </a>
+        </p>
+
+        <p>
+            <a href="{% url 'home' %}">Back to Home</a>
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+    function togglePasswordVisibility() {
+
+        const password = document.getElementById("password");
+        const eyeOn = document.getElementById("eyeOn");
+        const eyeOff = document.getElementById("eyeOff");
+        const togglePassword = document.getElementById("togglePassword");
+
+        if (password.type === "password") {
+
+            // Display the password
+            password.type = "text";
+
+            // Show crossed-out eye
+            eyeOn.style.display = "none";
+            eyeOff.style.display = "block";
+
+            // Update hover message
+            togglePassword.title = "Hide password";
+
+        } else {
+
+            // Hide the password
+            password.type = "password";
+
+            // Show normal eye
+            eyeOn.style.display = "block";
+            eyeOff.style.display = "none";
+
+            // Update hover message
+            togglePassword.title = "Show password";
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+venv/
+venv*/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local database
+db.sqlite3
+db.sqlite3-journal
+
+# Uploaded media and logs
+media/
+logs/
+
+# Django generated files
+staticfiles/
+
+# Editor and operating system files
+.DS_Store
+Thumbs.db

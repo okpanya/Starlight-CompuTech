@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Management | StarLight CompuTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #333;
+        }
+
+        .header {
+            background: #07152e;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        .header h1 {
+            margin: 0;
+        }
+
+        .header p {
+            margin-bottom: 0;
+            color: #dce5f2;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            color: #123f75;
+            margin-top: 0;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #123f75;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .student-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+        }
+
+        .student-section h2 {
+            color: #123f75;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #07152e;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f4f6fa;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff0c2;
+            color: #805900;
+        }
+
+        .approved {
+            background: #d8f5df;
+            color: #176b32;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .active {
+            color: #16803c;
+            font-weight: bold;
+        }
+
+        .inactive {
+            color: #b00020;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            min-width: 180px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .actions button {
+            border: none;
+            padding: 8px 11px;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .approve-button {
+            background: #16803c;
+        }
+
+        .reject-button {
+            background: #b00020;
+        }
+
+        .deactivate-button {
+            background: #d97706;
+        }
+
+        .reactivate-button {
+            background: #123f75;
+        }
+
+        .delete-button {
+            background: #7f0018;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #e2f3e7;
+            color: #176b32;
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .message.warning {
+            background: #fff0c2;
+            color: #805900;
+        }
+
+        .logout {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #b00020;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .logout:hover {
+            background: #800018;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 12px;
+            }
+
+            .student-section {
+                padding: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>StarLight CompuTech</h1>
+    <p>Super Administrator Student Management Portal</p>
+</header>
+
+<div class="container">
+
+    <div class="page-heading">
+
+        <h2>Student Management</h2>
+
+        <p>
+            Manage student registrations, approvals,
+            account activation and student records.
+        </p>
+
+        <a href="{% url 'superadmin_dashboard' %}"
+           class="back-button">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- DJANGO MESSAGES -->
+
+    {% if messages %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <div class="message
+                    {% if message.tags == 'error' %}error
+                    {% elif message.tags == 'warning' %}warning
+                    {% endif %}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- STUDENT RECORDS -->
+
+    <section class="student-section">
+
+        <h2>Registered Students</h2>
+
+        <p>
+            Total registered students:
+            <strong>{{ students|length }}</strong>
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Course</th>
+                        <th>Approval Status</th>
+                        <th>Account Status</th>
+                        <th>Registration Date</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for student in students %}
+
+                        <tr>
+
+                            <td>
+                                {{ student.user.username }}
+                            </td>
+
+                            <td>
+                                {{ student.user.get_full_name|default:"Not provided" }}
+                            </td>
+
+                            <td>
+                                {{ student.user.email|default:"Not provided" }}
+                            </td>
+
+                            <td>
+                                {{ student.phone }}
+                            </td>
+
+                            <td>
+                                {{ student.course }}
+                            </td>
+
+                            <td>
+
+                                {% if student.approval_status == 'pending' %}
+
+                                    <span class="status pending">
+                                        Pending
+                                    </span>
+
+                                {% elif student.approval_status == 'approved' %}
+
+                                    <span class="status approved">
+                                        Approved
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status rejected">
+                                        Rejected
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if student.user.is_active %}
+
+                                    <span class="active">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="inactive">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ student.registration_date|date:"d M Y" }}
+                            </td>
+
+                            <td>
+
+                                <div class="actions">
+
+                                    {% if student.approval_status == 'pending' %}
+
+                                        <form method="POST"
+                                              action="{% url 'approve_student' student.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="approve-button">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{% url 'reject_student' student.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="reject-button">
+                                                Reject
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+
+
+                                    {% if student.approval_status == 'approved' %}
+
+                                        {% if student.user.is_active %}
+
+                                            <form method="POST"
+                                                  action="{% url 'deactivate_student' student.id %}"
+                                                  onsubmit="return confirm('Are you sure you want to deactivate this student?');">
+
+                                                {% csrf_token %}
+
+                                                <button type="submit"
+                                                        class="deactivate-button">
+                                                    Deactivate
+                                                </button>
+
+                                            </form>
+
+                                        {% else %}
+
+                                            <form method="POST"
+                                                  action="{% url 'reactivate_student' student.id %}"
+                                                  onsubmit="return confirm('Are you sure you want to reactivate this student?');">
+
+                                                {% csrf_token %}
+
+                                                <button type="submit"
+                                                        class="reactivate-button">
+                                                    Reactivate
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+
+                                    <form method="POST"
+                                          action="{% url 'delete_student' student.id %}"
+                                          onsubmit="return confirm('WARNING: This will permanently delete this student account and profile. Continue?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="delete-button">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="9" class="empty-message">
+
+                                No students have registered yet.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <a href="{% url 'superadmin_logout' %}"
+       class="logout">
+        Logout
+    </a>
+
+</div>
+
+</body>
+</html>

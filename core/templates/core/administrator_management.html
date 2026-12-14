@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Administrator Management | StarLight CompuTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #123f75;
+        }
+
+        .top-section, .management-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.08);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 16px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .search-button {
+            background: #123f75;
+        }
+
+        .reset-button {
+            background: #666;
+            text-decoration: none;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 6px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #07152e;
+            color: white;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .approved {
+            color: #16803c;
+        }
+
+        .pending {
+            color: #c17b00;
+        }
+
+        .rejected {
+            color: #b00020;
+        }
+
+        .active {
+            color: #16803c;
+        }
+
+        .inactive {
+            color: #b00020;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .deactivate {
+            background: #c17b00;
+        }
+
+        .reactivate {
+            background: #16803c;
+        }
+
+        .delete {
+            background: #b00020;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #123f75;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        .message {
+            padding: 12px;
+            background: #e8f5e9;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .top-section, .management-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <section class="top-section">
+
+        <h1>Administrator Management</h1>
+
+        <p>
+            Manage Administrator accounts at
+            StarLight CompuTech.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search username, name or email..."
+                value="{{ search_query }}"
+            >
+
+            <select name="status">
+
+                <option value="">All Approval Statuses</option>
+
+                <option value="pending"
+                    {% if status_filter == 'pending' %}selected{% endif %}>
+                    Pending
+                </option>
+
+                <option value="approved"
+                    {% if status_filter == 'approved' %}selected{% endif %}>
+                    Approved
+                </option>
+
+                <option value="rejected"
+                    {% if status_filter == 'rejected' %}selected{% endif %}>
+                    Rejected
+                </option>
+
+            </select>
+
+            <button type="submit" class="search-button">
+                Search / Filter
+            </button>
+
+            <a href="{% url 'administrator_management' %}"
+               class="reset-button">
+                Reset
+            </a>
+
+        </form>
+
+    </section>
+
+
+    <section class="management-section">
+
+        <h2>Administrator Accounts</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Approval</th>
+                        <th>Account Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for administrator in administrators %}
+
+                        <tr>
+
+                            <td>
+                                {{ administrator.user.username }}
+                            </td>
+
+                            <td>
+                                {{ administrator.user.get_full_name|default:"Not provided" }}
+                            </td>
+
+                            <td>
+                                {{ administrator.user.email|default:"Not provided" }}
+                            </td>
+
+                            <td>
+                                {{ administrator.phone|default:"Not provided" }}
+                            </td>
+
+                            <td>
+                                <span class="status {{ administrator.approval_status }}">
+                                    {{ administrator.get_approval_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if administrator.user.is_active %}
+                                    <span class="active">Active</span>
+                                {% else %}
+                                    <span class="inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+
+                                <div class="actions">
+
+                                    {% if administrator.user.is_active %}
+
+                                        <form method="POST"
+                                              action="{% url 'deactivate_administrator' administrator.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="deactivate">
+                                                Deactivate
+                                            </button>
+                                        </form>
+
+                                    {% elif administrator.approval_status == 'approved' %}
+
+                                        <form method="POST"
+                                              action="{% url 'reactivate_administrator' administrator.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="reactivate">
+                                                Reactivate
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+
+                                    <form method="POST"
+                                          action="{% url 'delete_administrator' administrator.id %}"
+                                          onsubmit="return confirm('Are you sure you want to permanently delete this Administrator account?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="delete">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No Administrator accounts found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a href="{% url 'superadmin_dashboard' %}"
+           class="back-link">
+            ← Back to Super Administrator Dashboard
+        </a>
+
+    </section>
+
+</div>
+
+</body>
+</html>

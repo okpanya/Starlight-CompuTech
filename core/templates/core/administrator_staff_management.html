@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Registered Staff | StarLight CompuTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f3f5f9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #172554;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 16px;
+            background: #1d4ed8;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #1e40af;
+        }
+
+        form.search-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #0f766e;
+            color: white;
+            cursor: pointer;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .status {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>My Registered Staff</h2>
+
+    <p class="subtitle">
+        StarLight CompuTech
+    </p>
+
+    <div class="top-actions">
+
+        <a href="{% url 'administrator_dashboard' %}" class="btn">
+            Back to Dashboard
+        </a>
+
+        <a href="{% url 'administrator_staff_registration' %}" class="btn">
+            Register New Staff
+        </a>
+
+    </div>
+
+    <form method="GET" class="search-form">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Search staff..."
+            value="{{ search_query }}"
+        >
+
+        <button type="submit">Search</button>
+        <a href="{% url 'administrator_staff_management' %}">
+            Clear Search
+        </a>
+
+    </form>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Department</th>
+                    <th>Position</th>
+                    <th>Approval Status</th>
+                    <th>Registration Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for staff in staff_members %}
+
+                    <tr>
+
+                        <td>{{ staff.user.username }}</td>
+
+                        <td>
+                            {{ staff.user.first_name }}
+                            {{ staff.user.last_name }}
+                        </td>
+
+                        <td>{{ staff.user.email }}</td>
+
+                        <td>{{ staff.phone }}</td>
+
+                        <td>{{ staff.department }}</td>
+
+                        <td>{{ staff.position }}</td>
+
+                        <td>
+                            <span class="status {{ staff.approval_status }}">
+                                {{ staff.get_approval_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ staff.registration_date|date:"d M Y" }}
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="empty">
+                            You have not registered any staff members yet.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

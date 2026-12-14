@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Profile Settings | StarLight CompuTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f4f6fb;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+        }
+
+        .header {
+            background: #263b80;
+            color: white;
+            padding: 25px 30px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .header h2 {
+            margin: 0 0 8px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #dce3ff;
+        }
+
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            color: #263b80;
+            margin: 25px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input:not([type="file"]),
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #5268df;
+        }
+
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 10px 0;
+        }
+
+        .current-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin-bottom: 15px;
+            border: 3px solid #5268df;
+        }
+
+        .help-text {
+            display: block;
+            margin-top: 7px;
+            color: #666;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .errorlist {
+            color: #c62828;
+            font-size: 13px;
+            padding-left: 20px;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 18px;
+            background: #e5f6eb;
+            color: #176b35;
+            border-radius: 6px;
+        }
+
+        .error-message {
+            background: #ffe5e5;
+            color: #b00020;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .save-button,
+        .back-button {
+            display: inline-block;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .save-button {
+            background: #5268df;
+            color: white;
+        }
+
+        .save-button:hover {
+            background: #3e50bd;
+        }
+
+        .back-button {
+            background: #e8eaf2;
+            color: #333;
+        }
+
+        .back-button:hover {
+            background: #d9dce8;
+        }
+
+        @media (max-width: 600px) {
+            .form-container {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 22px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            .save-button,
+            .back-button {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h2>Staff Profile Settings</h2>
+        <p>Manage and update your personal information.</p>
+    </div>
+
+    <div class="form-container">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {% if message.tags == 'error' %}error-message{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <h3 class="section-title">Account Information</h3>
+
+            {{ account_form.non_field_errors }}
+
+            {% for field in account_form %}
+
+                <div class="form-group">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="help-text">
+                            {{ field.help_text|safe }}
+                        </small>
+                    {% endif %}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+
+            <h3 class="section-title">Personal Information</h3>
+
+            {{ profile_form.non_field_errors }}
+
+            {% for field in profile_form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {% if field.name == 'profile_image' %}
+
+                        {% if staff_profile.profile_image %}
+                            <img
+                                src="{{ staff_profile.profile_image.url }}"
+                                alt="Current Profile Picture"
+                                class="current-image"
+                                id="current-image"
+                            >
+                        {% endif %}
+
+                        <img
+                            id="image-preview"
+                            class="current-image"
+                            alt="New Profile Picture Preview"
+                            style="display: none;"
+                        >
+
+                    {% endif %}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="help-text">
+                            {{ field.help_text|safe }}
+                        </small>
+                    {% endif %}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+
+            <div class="buttons">
+
+                <button type="submit" class="save-button">
+                    Save Changes
+                </button>
+
+                <a
+                    href="{% url 'staff_dashboard' %}"
+                    class="back-button"
+                >
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+    const imageInput = document.getElementById('id_profile_image');
+    const imagePreview = document.getElementById('image-preview');
+
+    if (imageInput) {
+
+        imageInput.addEventListener('change', function(event) {
+
+            const file = event.target.files[0];
+
+            if (file) {
+
+                imagePreview.src = URL.createObjectURL(file);
+                imagePreview.style.display = 'block';
+
+            } else {
+
+                imagePreview.style.display = 'none';
+
+            }
+
+        });
+
+    }
+</script>
+
+</body>
+</html>

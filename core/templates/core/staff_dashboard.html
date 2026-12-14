@@ -1,0 +1,434 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Dashboard | StarLight CompuTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #333;
+        }
+
+        /* MAIN LAYOUT */
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: #1e2f68;
+            color: white;
+            padding: 25px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin-bottom: 40px;
+        }
+
+        .brand span {
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            color: #cbd5ff;
+        }
+
+        .sidebar h4 {
+            color: #aebcf0;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 25px 10px 12px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 12px;
+            margin-bottom: 7px;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #354b91;
+        }
+
+        .logout-form {
+            margin-top: 30px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 13px 12px;
+            background: #c0392b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: #a93226;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* TOP HEADER */
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .topbar h2 {
+            margin: 0;
+            color: #263b80;
+            font-size: 21px;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* CONTENT AREA */
+
+        .content {
+            padding: 30px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .welcome-card {
+            background: linear-gradient(120deg, #263b80, #5268df);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .welcome-card h2 {
+            margin-top: 0;
+            font-size: 25px;
+        }
+
+        .welcome-card p {
+            margin-bottom: 0;
+            line-height: 1.6;
+        }
+
+        /* PROFILE CARD */
+
+        .profile-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .profile-card h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #263b80;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .profile-item {
+            padding: 15px;
+            background: #f8f9fd;
+            border-radius: 7px;
+        }
+
+        .profile-item strong {
+            display: block;
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .profile-item span {
+            font-size: 15px;
+            font-weight: bold;
+            color: #333;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            color: #16803c !important;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            padding: 20px 30px;
+            color: #888;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* MOBILE RESPONSIVENESS */
+
+        @media (max-width: 768px) {
+
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .sidebar h4 {
+                margin-top: 15px;
+            }
+
+            .topbar {
+                padding: 18px;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .topbar-profile-image {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #5268df;
+        }
+        
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            STARLIGHT COMPUTECH
+            <span>Staff Portal</span>
+        </div>
+
+        <h4>Main Menu</h4>
+
+        <a href="{% url 'staff_dashboard' %}"
+           class="nav-link active">
+            Dashboard
+        </a>
+
+        <a href="{% url 'staff_profile_settings' %}" class="nav-link">
+            Profile Settings
+        </a>
+        
+        <a href="{% url 'staff_change_password' %}" class="nav-link">
+            Change Password
+        </a>
+        
+        <a href="#profile" class="nav-link">
+            My Profile
+        </a>
+
+        <form
+            method="POST"
+            action="{% url 'staff_logout' %}"
+            class="logout-form"
+        >
+            {% csrf_token %}
+
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+
+        <header class="topbar">
+
+            <h2>Staff Dashboard</h2>
+
+            <div class="user-info">
+
+                <span>
+                    Welcome, {{ request.user.username }}
+                </span>
+            
+                {% if request.user.staff_profile.profile_image %}
+            
+                    <img
+                        src="{{ request.user.staff_profile.profile_image.url }}"
+                        alt="Staff Profile Picture"
+                        class="topbar-profile-image"
+                    >
+            
+                {% endif %}
+
+                </div>
+        </header>
+
+
+        <!-- DASHBOARD CONTENT -->
+
+        <section class="content">
+
+            <div class="welcome-card">
+            
+                
+                <h2>
+                    Welcome,
+                    {{ request.user.get_full_name|default:request.user.username }}!
+                </h2>
+            
+                <p>
+                    Welcome to your StarLight CompuTech Staff Portal.
+                    You are successfully logged in.
+                </p>
+            
+            </div>
+
+            <!-- STAFF PROFILE -->
+
+            <div class="profile-card" id="profile">
+
+                <h3>My Staff Information</h3>
+
+                <div class="profile-grid">
+
+                    <div class="profile-item">
+                        <strong>Full Name</strong>
+                        <span>
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </span>
+                    </div>
+
+                    <div class="profile-item">
+                        <strong>Username</strong>
+                        <span>{{ request.user.username }}</span>
+                    </div>
+
+                    <div class="profile-item">
+                        <strong>Email</strong>
+                        <span>{{ request.user.email }}</span>
+                    </div>
+
+                    <div class="profile-item">
+                        <strong>Phone</strong>
+                        <span>
+                            {{ staff_profile.phone|default:"Not provided" }}
+                        </span>
+                    </div>
+
+                    <div class="profile-item">
+                        <strong>Department</strong>
+                        <span>
+                            {{ staff_profile.department|default:"Not assigned" }}
+                        </span>
+                    </div>
+
+                    <div class="profile-item">
+                        <strong>Position</strong>
+                        <span>
+                            {{ staff_profile.position|default:"Not assigned" }}
+                        </span>
+                    </div>
+
+                    <div class="profile-item">
+                        <strong>Approval Status</strong>
+                        <span class="status">
+                            {{ staff_profile.get_approval_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="profile-item">
+                        <strong>Registration Date</strong>
+                        <span>
+                            {{ staff_profile.registration_date|date:"d F Y" }}
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+            &copy; 2026 StarLight CompuTech. All Rights Reserved.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

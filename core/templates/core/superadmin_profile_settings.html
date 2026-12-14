@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Profile | StarLight CompuTech</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .brand-logo {
+            width: 180px;
+            max-width: 65%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .profile-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 0;
+            border: 4px solid darkblue;
+        }
+
+        .profile-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #e5eaf2;
+            color: #123b70;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 12px;
+        }
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #123b70;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .messages {
+            padding: 10px;
+            background: #e8f5e9;
+            margin-bottom: 15px;
+        }
+
+        .remove-option {
+            margin-top: 15px;
+        }
+
+        .remove-option input {
+            width: auto;
+        }
+
+        .admin {
+            text-align: center;
+            color: darkblue;
+            font-family: Arial, sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 20px;
+            margin-bottom: 25px;
+        }
+
+        .brand-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        
+        .profile-name {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: dimgray;
+            margin-top: 12px;
+            margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="page-header">
+
+    <img
+        src="{% static 'core/images/starlight_logo.png' %}"
+        class="brand-logo"
+        alt="StarLight CompuTech Logo"
+    >
+
+    <div>
+        {% if profile.profile_image %}
+            <img
+                src="{{ profile.profile_image.url }}"
+                class="profile-image"
+                alt="Super Administrator Profile"
+            >
+        {% else %}
+            <div class="profile-placeholder">
+                No Photo
+            </div>
+        {% endif %}
+
+    <h3 class="profile-name">
+        {{ admin_user.get_full_name|default:admin_user.username }}
+    </h3>
+
+    </div>
+
+</div>
+
+<h2 class="admin">Super Administrator Profile Settings</h2>
+
+
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="messages">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <label>First Name</label>
+        <input
+            type="text"
+            name="first_name"
+            value="{{ admin_user.first_name }}"
+        >
+
+        <label>Last Name</label>
+        <input
+            type="text"
+            name="last_name"
+            value="{{ admin_user.last_name }}"
+        >
+
+        <label>Email Address</label>
+        <input
+            type="email"
+            name="email"
+            value="{{ admin_user.email }}"
+        >
+
+        <label>Phone Number</label>
+        <input
+            type="text"
+            name="phone"
+            value="{{ profile.phone }}"
+        >
+
+        <label>Upload Profile Photograph</label>
+        <input
+            type="file"
+            name="profile_image"
+            accept="image/*"
+        >
+
+        {% if profile.profile_image %}
+            <div class="remove-option">
+                <input
+                    type="checkbox"
+                    name="remove_profile_image"
+                    value="yes"
+                    id="remove_image"
+                >
+                <label for="remove_image" style="display:inline;">
+                    Remove current profile photograph
+                </label>
+            </div>
+        {% endif %}
+
+        <button type="submit">Save Profile Changes</button>
+
+    </form>
+
+    <p>
+        <a href="{% url 'superadmin_dashboard' %}">
+            Back to Dashboard
+        </a>
+    </p>
+
+</div>
+
+</body>
+</html>

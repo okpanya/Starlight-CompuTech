@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Request Expired | StarLight CompuTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .error-container {
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 25px;
+            text-align: center;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #1d3557;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.7;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            color: white;
+            background: #1d3557;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        a:hover {
+            background: #274c77;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="error-container">
+
+        <h2>Request Could Not Be Completed</h2>
+
+        <p>
+            Your session may have expired or the form may no longer
+            be valid.
+        </p>
+
+        <p>
+            Please return to the previous page, refresh it,
+            and try submitting your form again.
+        </p>
+
+        <a href="javascript:history.back()">
+            Go Back
+        </a>
+
+    </div>
+
+</body>
+</html>
