@@ -43,17 +43,24 @@ class StudentRegistrationForm(UserCreationForm):
     )
 
     course = forms.ChoiceField(
-        choices=[
-            ('Basic Computer Skills', 'Basic Computer Skills'),
-            ('Microsoft Office', 'Microsoft Office'),
-            ('Graphic Design', 'Graphic Design'),
-            ('Web Development', 'Web Development'),
-            ('Python Programming', 'Python Programming'),
-            ('Database Management', 'Database Management'),
-            ('Computer Networking', 'Computer Networking'),
-        ]
+    choices=[],
+    required=True,
+    widget=forms.Select(attrs={
+        'class': 'form-control'
+    })
     )
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
+        
+        self.fields['course'].choices = [
+            (course.name, course.name)
+            for course in Course.objects.filter(
+                is_active=True
+            ).order_by('name')
+        ]
+        
     class Meta:
         model = User
         fields = [
@@ -559,6 +566,14 @@ class StaffPasswordChangeForm(PasswordChangeForm):
 # ==========================================
 
 class CourseForm(forms.ModelForm):
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['lecturers'].queryset = LecturerProfile.objects.filter(
+            approval_status='approved',
+            user__is_active=True
+        ).select_related('user').order_by('user__first_name')
 
     class Meta:
         model = Course
@@ -602,6 +617,8 @@ class CourseForm(forms.ModelForm):
                 'class': 'form-check-input'
             }),
         }
+        
+        
 
 
 # ==========================================

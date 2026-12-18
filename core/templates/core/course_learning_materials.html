@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Course Learning Materials | StarLight CompuTech</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .header h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #1e3a8a;
+        }
+
+        .course-info {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 18px;
+            text-align: left;
+        }
+
+        .info-label {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            color: #1e293b;
+            font-size: 17px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 600px) {
+            .course-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        .material-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .material-card h3 {
+            margin-top: 0;
+            color: #1e3a8a;
+        }
+
+        .material-card p {
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .material-button,
+        .back-button {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .material-button {
+            background: #2563eb;
+        }
+
+        .back-button {
+            background: #475569;
+            margin-bottom: 20px;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'course_details' course.id %}" class="back-button">
+        ← Back to Course Details
+    </a>
+
+    <div class="header">
+
+    <h2>Course Learning Materials</h2>
+
+    <div class="course-info">
+
+        <div class="info-box">
+            <span class="info-label">Course</span>
+            <div class="info-value">{{ course.name }}</div>
+        </div>
+
+        <div class="info-box">
+            <span class="info-label">Course Code</span>
+            <div class="info-value">{{ course.course_code }}</div>
+        </div>
+
+        <div class="info-box">
+            <span class="info-label">Total Learning Materials</span>
+            <div class="info-value">{{ total_materials }}</div>
+        </div>
+
+    </div>
+
+</div>
+
+{% for material in materials %}
+        <div class="material-card">
+
+            <h3>{{ material.title }}</h3>
+
+            <p>
+                {{ material.description|default:"No description provided." }}
+            </p>
+
+            <p>
+                <strong>Uploaded By:</strong>
+                {{ material.uploaded_by|default:"Not specified" }}
+            </p>
+
+            <p>
+                <strong>Uploaded At:</strong>
+                {{ material.uploaded_at|date:"F j, Y" }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+
+                {% if material.is_active %}
+                    <span class="status active">Active</span>
+                {% else %}
+                    <span class="status inactive">Inactive</span>
+                {% endif %}
+
+            </p>
+
+            {% if material.file %}
+                <a
+                    href="{{ material.file.url }}"
+                    target="_blank"
+                    class="material-button"
+                >
+                    View / Download Material
+                </a>
+            {% else %}
+                <p>No file attached to this material.</p>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-state">
+
+            <h3>No Learning Materials Found</h3>
+
+            <p>
+                There are currently no learning materials
+                uploaded for this course.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>
+

@@ -266,6 +266,40 @@
                                     Edit
                                 </a>
 
+
+                                <a
+                                    href="{% url 'course_details' course.id %}"
+                                    class="button back-button"
+                                >
+                                    Details
+                                </a>
+
+
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'toggle_course_status' course.id %}"
+                                >
+                                    {% csrf_token %}
+                                                            
+                                    {% if course.is_active %}
+                                        <button
+                                            type="submit"
+                                            class="button delete-button"
+                                        >
+                                            Deactivate
+                                        </button>
+                                    {% else %}
+                                        <button
+                                            type="submit"
+                                            class="button add-button"
+                                        >
+                                            Activate
+                                        </button>
+                                    {% endif %}
+                                </form>
+
+
                                 <form
                                     method="POST"
                                     action="{% url 'delete_course' course.id %}"

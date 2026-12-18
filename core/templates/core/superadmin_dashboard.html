@@ -34,9 +34,10 @@
         .brand-logo {
             width: 85px;
             height: 85px;
-            border-radius: 50%;
+            border-radius: 30%;
             object-fit: cover;
             display: block;
+            background-color: #ddd;
         }
 
         .header p {
@@ -112,15 +113,26 @@
         }
 
         .card a {
-            display: inline-block;
-            margin-top: 10px;
-            color: #123f75;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 44px;
+            padding: 11px 15px;
+            margin-top: 12px;
+            background: #123f75;
+            color: white;
             font-weight: bold;
+            font-size: 14px;
             text-decoration: none;
+            border-radius: 7px;
+            transition: background 0.3s ease, transform 0.2s ease;
+            text-align: center;
         }
 
         .card a:hover {
-            text-decoration: underline;
+            background: #07152e;
+            transform: translateY(-2px);
         }
 
         .logout {
@@ -218,6 +230,19 @@
             margin-bottom: 0;
         }
 
+        .staff{
+            margin-top: 90px;
+        }
+
+        .manage-course{
+            margin-top: 95px;
+        }
+
+        .password{
+            margin-top: 40px;
+        }
+
+        
     </style>
 </head>
 
@@ -226,13 +251,13 @@
 <header class="header">
 
     <div class="header-content">
-
+        <div class="logo">
         <img
             src="{% static 'core/images/starlight_logo.png' %}"
             alt="StarLight CompuTech Logo"
             class="brand-logo"
         >
-
+        </div>
         <div>
             <h1>StarLight CompuTech</h1>
             <p>Super Administrator Management Portal</p>
@@ -342,6 +367,26 @@
             <p>Currently inactive accounts</p>
         </div>
 
+
+        <div class="card stat-card">
+            <h3>Total Courses</h3>
+            <div class="stat-number">{{ total_courses }}</div>
+            <p>All registered courses</p>
+        </div>
+        
+        <div class="card stat-card">
+            <h3>Active Courses</h3>
+            <div class="stat-number">{{ active_courses }}</div>
+            <p>Currently available courses</p>
+        </div>
+        
+        <div class="card stat-card">
+            <h3>Inactive Courses</h3>
+            <div class="stat-number">{{ inactive_courses }}</div>
+            <p>Deactivated courses</p>
+        </div>
+
+
     </div>
 
 
@@ -377,7 +422,7 @@
             Create, appoint, manage and deactivate
             institutional staff accounts.
         </p>
-    
+        <div class="staff">
         <a href="{% url 'superadmin_staff_registration' %}"
            class="btn">
             Register New Staff →
@@ -389,6 +434,7 @@
            class="btn">
             Manage Staff →
         </a>
+        </div>
     </div>
 
 
@@ -402,10 +448,11 @@
         </p>
     
         <br>
-    
+        <div class="manage-course">
         <a href="{% url 'course_management' %}" class="btn">
             Manage Courses →
         </a>
+        </div>
     </div>
 
 
@@ -453,19 +500,25 @@
         </a>
     </div>
     
-        <div class="card">
-            <h3>Student Management</h3>
-            <p>
-                Review student registrations,
-                approve, reject, deactivate and manage
-                student records.
-            </p>
-        
-            <a href="{% url 'student_management' %}">
-                Manage Students →
-            </a>
-        </div>
+    <div class="card">
+    <h3>Student Management</h3>
 
+    <p>
+        Review student registrations,
+        approve, reject, deactivate and manage
+        student records.
+    </p>
+
+    <a href="{% url 'student_management' %}">
+        Manage Students →
+    </a>
+
+    <br><br>
+
+    <a href="{% url 'register_student' %}">
+        Register New Student →
+    </a>
+</div>
         <div class="card">
             <h3>Account Settings</h3>
             <p>
@@ -484,10 +537,11 @@
                 Change your administrator password
                 and maintain account security.
             </p>
-
+            <div class="password">
             <a href="{% url 'superadmin_password_change' %}">
                 Change Password →
             </a>
+            </div>
         </div>
 
     </div>

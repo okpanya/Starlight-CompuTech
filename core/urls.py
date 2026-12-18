@@ -538,6 +538,40 @@ path(
         name='delete_course'
     ),
     
+    path(
+        'superadmin/courses/<int:course_id>/toggle-status/',
+        views.toggle_course_status,
+        name='toggle_course_status'
+    ),
+    
+    
+    path(
+        'superadmin/courses/<int:course_id>/details/',
+        views.course_details,
+        name='course_details'
+    ),
+    
+    path(
+        'superadmin/courses/<int:course_id>/learning-materials/',
+        views.course_learning_materials,
+        name='course_learning_materials'
+    ),
+        
+    
+    path(
+        'superadmin/courses/<int:course_id>/enrollment/',
+        views.course_enrollment,
+        name='course_enrollment'
+    ),
+    
+    path(
+        'superadmin/courses/<int:course_id>/assigned-lecturers/',
+        views.course_assigned_lecturers,
+        name='course_assigned_lecturers'
+    ),
+
+
+
     
     # ==========================================
     # SUPER ADMINISTRATOR COURSE MATERIALS

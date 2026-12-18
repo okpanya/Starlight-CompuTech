@@ -157,32 +157,36 @@
 	</div>
 
 
-        <div class="card">
-            <h3>Learning Materials</h3>
-            <p>Access lecture notes and learning resources.</p>
-        </div>
+    <div class="card">
+    <h3>Learning Materials</h3>
 
-        <div class="card">
-            <h3>Online Classes</h3>
-            <p>Information about your online learning sessions.</p>
-        </div>
+    {% if materials %}
+        <p>Learning materials for {{ profile.course }}.</p>
 
-        <div class="card">
-            <h3>Assignments</h3>
-            <p>View and complete your learning assignments.</p>
-        </div>
+        <ul>
+            {% for material in materials %}
+                <li>
+                    <strong>{{ material.title }}</strong>
 
-        <div class="card">
-            <h3>Announcements</h3>
-            <p>Stay informed about important school updates.</p>
-        </div>
+                    {% if material.description %}
+                        <p>{{ material.description }}</p>
+                    {% endif %}
 
-        <div class="card">
-            <h3>My Profile</h3>
-            <p>View your student registration information.</p>
-        </div>
+                    <a href="{{ material.file.url }}" download>
+                        Download Material
+                    </a>
 
-    </div>
+                    <small>
+                        Uploaded: {{ material.uploaded_at|date:"d M Y" }}
+                    </small>
+                </li>
+            {% endfor %}
+        </ul>
+
+    {% else %}
+        <p>No learning materials are available for your course yet.</p>
+    {% endif %}
+</div>
 
     <h2 class="section-title">Learning Community</h2>
 

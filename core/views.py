@@ -197,14 +197,30 @@ def student_login(request):
 @login_required
 def student_dashboard(request):
 
+    # Prevent non-students from accessing the student dashboard
+    if not StudentProfile.objects.filter(user=request.user).exists():
+        return redirect('superadmin_dashboard') if request.user.is_superuser else redirect('student_login')
+
     profile = StudentProfile.objects.get(user=request.user)
+
+    course = Course.objects.filter(
+        name__iexact=profile.course
+    ).first()
+
+    materials = CourseMaterial.objects.filter(
+        course=course,
+        is_active=True
+    ).order_by('-uploaded_at') if course else CourseMaterial.objects.none()
 
     return render(
         request,
         'core/student_dashboard.html',
-        {'profile': profile}
-    )
-
+        {
+            'profile': profile,
+            'course': course,
+            'materials': materials,
+        }
+    )    
 
 # ==========================================
 # STUDENT LOGOUT
@@ -292,8 +308,6 @@ def administrator_signup(request):
         'core/administrator_signup.html',
         {'form': form}
     )
-
-
 
 # ==========================================
 # SUPER ADMINISTRATOR LOGIN
@@ -655,7 +669,19 @@ def superadmin_dashboard(request):
     total_users = User.objects.count()
     active_users = User.objects.filter(is_active=True).count()
     inactive_users = User.objects.filter(is_active=False).count()
+    
+    # Course statistics
+    total_courses = Course.objects.count()
 
+    active_courses = Course.objects.filter(
+        is_active=True
+    ).count()
+
+    inactive_courses = Course.objects.filter(
+        is_active=False
+    ).count()
+
+    
     return render(
         request,
         'core/superadmin_dashboard.html',
@@ -664,18 +690,22 @@ def superadmin_dashboard(request):
             'profile': profile,
             'administrators': administrators,
             'pending_administrators': pending_administrators,
-
+    
             'total_students': total_students,
             'pending_students': pending_students,
             'approved_students': approved_students,
-
+    
             'total_administrators': total_administrators,
             'pending_count': pending_count,
             'approved_administrators': approved_administrators,
-
+    
             'total_users': total_users,
             'active_users': active_users,
             'inactive_users': inactive_users,
+    
+            'total_courses': total_courses,
+            'active_courses': active_courses,
+            'inactive_courses': inactive_courses,
         }
     )
 
@@ -1944,6 +1974,7 @@ def edit_course(request, course_id):
     )
     
 
+
 # ==========================================
 # DELETE COURSE
 # ==========================================
@@ -1958,6 +1989,22 @@ def delete_course(request, course_id):
         id=course_id
     )
 
+    # Check whether the course has learning materials
+    materials_count = CourseMaterial.objects.filter(
+        course=course
+    ).count()
+
+    if materials_count > 0:
+
+        messages.error(
+            request,
+            f'{course.name} cannot be deleted because '
+            f'it has {materials_count} learning material(s). '
+            'Deactivate the course instead.'
+        )
+
+        return redirect('course_management')
+
     course_name = course.name
 
     course.delete()
@@ -1968,6 +2015,152 @@ def delete_course(request, course_id):
     )
 
     return redirect('course_management')
+
+
+# ==========================================
+# ACTIVATE / DEACTIVATE COURSE
+# ==========================================
+
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+@require_POST
+def toggle_course_status(request, course_id):
+
+    course = get_object_or_404(
+        Course,
+        id=course_id
+    )
+
+    course.is_active = not course.is_active
+    course.save(update_fields=['is_active', 'updated_at'])
+
+    if course.is_active:
+
+        messages.success(
+            request,
+            f'{course.name} has been activated successfully.'
+        )
+
+    else:
+
+        messages.success(
+            request,
+            f'{course.name} has been deactivated successfully.'
+        )
+
+    return redirect('course_management')
+
+
+# ==========================================
+# COURSE DETAILS
+# ==========================================
+
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+def course_details(request, course_id):
+
+    course = get_object_or_404(
+        Course.objects.prefetch_related('lecturers__user'),
+        id=course_id
+    )
+
+    # Count students registered for this course
+    total_students = StudentProfile.objects.filter(
+        course=course.name
+    ).count()
+
+    # Count course learning materials
+    total_materials = CourseMaterial.objects.filter(
+        course=course
+    ).count()
+
+    return render(
+        request,
+        'core/course_details.html',
+        {
+            'course': course,
+            'total_students': total_students,
+            'total_materials': total_materials,
+        }
+    )
+    
+    
+
+# ==========================================
+# COURSE LEARNING MATERIALS
+# ==========================================
+
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+def course_learning_materials(request, course_id):
+
+    course = get_object_or_404(
+        Course,
+        id=course_id
+    )
+
+    materials = CourseMaterial.objects.filter(
+        course=course
+    ).order_by('-uploaded_at')
+
+    total_materials = materials.count()
+
+    return render(
+        request,
+        'core/course_learning_materials.html',
+        {
+            'course': course,
+            'materials': materials,
+            'total_materials': total_materials,
+        }
+    )
+
+    
+# ==========================================
+# COURSE ENROLLMENT MANAGEMENT
+# ==========================================
+
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+def course_enrollment(request, course_id):
+
+    course = get_object_or_404(
+        Course,
+        id=course_id
+    )
+
+    search_query = request.GET.get('q', '').strip()
+
+    students = StudentProfile.objects.filter(
+        course=course.name
+    ).select_related(
+        'user'
+    ).order_by('-registration_date')
+
+    if search_query:
+
+        students = students.filter(
+            Q(user__username__icontains=search_query)
+            | Q(user__first_name__icontains=search_query)
+            | Q(user__last_name__icontains=search_query)
+            | Q(user__email__icontains=search_query)
+        )
+
+    total_students = students.count()
+
+    return render(
+        request,
+        'core/course_enrollment.html',
+        {
+            'course': course,
+            'students': students,
+            'total_students': total_students,
+            'search_query': search_query
+        }
+    )
+
+
+
 
 
 # ==========================================
@@ -2001,6 +2194,59 @@ def course_material_management(request):
             'search_query': search_query
         }
     )
+    
+    
+
+# ==========================================
+# VIEW ASSIGNED LECTURERS
+# ==========================================
+
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+def course_assigned_lecturers(request, course_id):
+
+    course = get_object_or_404(
+        Course,
+        id=course_id
+    )
+
+    search_query = request.GET.get('q', '').strip()
+    name_search = Q()
+
+    lecturers = course.lecturers.all().select_related(
+        'user'
+    ).order_by('user__first_name', 'user__last_name')
+
+    if search_query:
+
+    # Support searching by full name
+        name_search = Q()
+
+    for word in search_query.split():
+
+        name_search &= (
+            Q(user__first_name__icontains=word)
+            | Q(user__last_name__icontains=word)
+        )
+
+    lecturers = lecturers.filter(
+        Q(user__username__icontains=search_query)
+        | Q(user__email__icontains=search_query)
+        | name_search
+    )
+    total_lecturers = lecturers.count()
+
+    return render(
+        request,
+        'core/course_assigned_lecturers.html',
+        {
+            'course': course,
+            'lecturers': lecturers,
+            'total_lecturers': total_lecturers,
+            'search_query': search_query
+        }
+    )
+
 
 
 # ==========================================
