@@ -15,6 +15,8 @@ from .models import (
     LecturerProfile,
     Course,
     CourseMaterial,
+    LearningTopic,
+    PracticalExercise,
     GENDER_CHOICES
 )
 
@@ -627,11 +629,21 @@ class CourseForm(forms.ModelForm):
 
 class CourseMaterialForm(forms.ModelForm):
 
+    topic = forms.ModelChoiceField(
+        queryset=LearningTopic.objects.filter(is_active=True),
+        required=False,
+        empty_label="Select a learning topic (optional)",
+        widget=forms.Select(attrs={
+            'class': 'form-control'
+        })
+    )
+
     class Meta:
         model = CourseMaterial
 
         fields = [
             'course',
+            'topic',
             'title',
             'description',
             'file',
@@ -656,6 +668,117 @@ class CourseMaterialForm(forms.ModelForm):
 
             'file': forms.ClearableFileInput(attrs={
                 'class': 'form-control'
+            }),
+
+            'is_active': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
+            }),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        course = cleaned_data.get('course')
+        topic = cleaned_data.get('topic')
+
+        if topic and course and topic.course_id != course.id:
+            self.add_error(
+                'topic',
+                'Please select a topic belonging to the selected course.'
+            )
+
+        return cleaned_data 
+    
+           
+# ==========================================
+# LEARNING TOPIC FORM
+# ==========================================
+
+class LearningTopicForm(forms.ModelForm):
+
+    class Meta:
+        model = LearningTopic
+
+        fields = [
+            'title',
+            'description',
+            'order',
+            'is_active',
+        ]
+
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter learning topic title'
+            }),
+
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Describe this learning topic'
+            }),
+
+            'order': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': 1
+            }),
+
+            'is_active': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
+            }),
+        }
+
+
+# ==========================================
+# PRACTICAL EXERCISE FORM
+# ==========================================
+
+class PracticalExerciseForm(forms.ModelForm):
+
+    class Meta:
+        model = PracticalExercise
+
+        fields = [
+            'title',
+            'instructions',
+            'language',
+            'starter_code',
+            'expected_output',
+            'order',
+            'is_active',
+        ]
+
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter exercise title'
+            }),
+
+            'instructions': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 5,
+                'placeholder': 'Enter practical exercise instructions'
+            }),
+
+            'language': forms.Select(attrs={
+                'class': 'form-control'
+            }),
+
+            'starter_code': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 8,
+                'placeholder': 'Enter starter code (optional)'
+            }),
+
+            'expected_output': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Enter expected output (optional)'
+            }),
+
+            'order': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': 1
             }),
 
             'is_active': forms.CheckboxInput(attrs={

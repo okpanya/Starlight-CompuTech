@@ -26,8 +26,9 @@ from .forms import (
     StaffProfileUpdateForm,
     StaffPasswordChangeForm,
     CourseForm,
-    CourseMaterialForm
-
+    CourseMaterialForm,
+    LearningTopicForm,
+    PracticalExerciseForm,
 )
 
 from .models import (
@@ -37,10 +38,10 @@ from .models import (
     StaffProfile,
     LecturerProfile,
     Course,
-    CourseMaterial
-    
+    CourseMaterial,
+    LearningTopic,
+    PracticalExercise,
 )
-
 logger = logging.getLogger(__name__)
 
 # ==========================================
@@ -2074,6 +2075,11 @@ def course_details(request, course_id):
         course=course
     ).count()
 
+    # Count course learning topics
+    total_topics = LearningTopic.objects.filter(
+        course=course
+    ).count()
+
     return render(
         request,
         'core/course_details.html',
@@ -2081,9 +2087,9 @@ def course_details(request, course_id):
             'course': course,
             'total_students': total_students,
             'total_materials': total_materials,
+            'total_topics': total_topics,
         }
-    )
-    
+    )    
     
 
 # ==========================================
@@ -2113,6 +2119,143 @@ def course_learning_materials(request, course_id):
             'materials': materials,
             'total_materials': total_materials,
         }
+    )
+    
+# ==========================================
+# COURSE LEARNING TOPICS
+# ==========================================
+
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+def course_learning_topics(request, course_id):
+
+    course = get_object_or_404(Course, id=course_id)
+
+    search_query = request.GET.get('q', '').strip()
+
+    topics = LearningTopic.objects.filter(
+        course=course
+    ).order_by('order', 'id')
+
+    if search_query:
+        topics = topics.filter(
+            Q(title__icontains=search_query)
+            | Q(description__icontains=search_query)
+        )
+
+    total_topics = topics.count()
+
+    return render(
+        request,
+        'core/course_learning_topics.html',
+        {
+            'course': course,
+            'topics': topics,
+            'total_topics': total_topics,
+            'search_query': search_query,
+        }
+    )
+    
+
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+def add_learning_topic(request, course_id):
+
+    course = get_object_or_404(Course, id=course_id)
+
+    if request.method == 'POST':
+        form = LearningTopicForm(request.POST)
+
+        if form.is_valid():
+            topic = form.save(commit=False)
+            topic.course = course
+            topic.save()
+
+            messages.success(
+                request,
+                f'"{topic.title}" was added successfully.'
+            )
+
+            return redirect(
+                'course_learning_topics',
+                course_id=course.id
+            )
+
+    else:
+        form = LearningTopicForm()
+
+    return render(
+        request,
+        'core/add_learning_topic.html',
+        {
+            'form': form,
+            'course': course,
+        }
+    )
+    
+    
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+def edit_learning_topic(request, topic_id):
+
+    topic = get_object_or_404(
+        LearningTopic.objects.select_related('course'),
+        id=topic_id
+    )
+
+    if request.method == 'POST':
+        form = LearningTopicForm(request.POST, instance=topic)
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(
+                request,
+                f'"{topic.title}" was updated successfully.'
+            )
+
+            return redirect(
+                'course_learning_topics',
+                course_id=topic.course.id
+            )
+
+    else:
+        form = LearningTopicForm(instance=topic)
+
+    return render(
+        request,
+        'core/edit_learning_topic.html',
+        {
+            'form': form,
+            'topic': topic,
+            'course': topic.course,
+        }
+    )
+    
+    
+@login_required(login_url='superadmin_login')
+@user_passes_test(is_superadmin, login_url='superadmin_login')
+@require_POST
+def delete_learning_topic(request, topic_id):
+
+    topic = get_object_or_404(
+        LearningTopic.objects.select_related('course'),
+        id=topic_id
+    )
+
+    course_id = topic.course.id
+    topic_title = topic.title
+
+    topic.delete()
+
+    messages.success(
+        request,
+        f'"{topic_title}" and its associated learning materials and exercises were deleted successfully.'
+    )
+
+    return redirect(
+        'course_learning_topics',
+        course_id=course_id
     )
 
     
@@ -2285,9 +2428,6 @@ def upload_course_material(request):
             'form': form
         }
     )
-
-
-    
     
     
 # ==========================================

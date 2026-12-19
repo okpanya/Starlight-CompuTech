@@ -235,7 +235,7 @@
         }
 
         .manage-course{
-            margin-top: 95px;
+            margin-top: 5px;
         }
 
         .password{
@@ -438,6 +438,7 @@
     </div>
 
 
+    
     <div class="card">
         <h3>Course Management</h3>
     
@@ -449,34 +450,24 @@
     
         <br>
         <div class="manage-course">
-        <a href="{% url 'course_management' %}" class="btn">
-            Manage Courses →
-        </a>
+            <a href="{% url 'course_management' %}" class="btn">
+                Manage Courses →
+            </a>
         </div>
+        
+        <div class="manage-course">
+            <a href="{% url 'course_material_management' %}" class="btn">
+                Manage Course Materials →
+            </a>
+        </div>
+        
+        <div class="manage-course">
+            <a href="{% url 'upload_course_material' %}" class="btn">
+                Upload Course Material →
+            </a>
+        </div>
+
     </div>
-
-
-    <div class="card">
-        <h3>Course Materials Management</h3>
-    
-        <p>
-            Upload, organize, view and manage learning
-            materials for all available courses.
-        </p>
-    
-        <br>
-    
-        <a href="{% url 'course_material_management' %}" class="btn">
-            Manage Course Materials →
-        </a>
-    
-        <br><br>
-    
-        <a href="{% url 'upload_course_material' %}" class="btn">
-            Upload New Material →
-        </a>
-    </div>
-
 
         
     <div class="card">

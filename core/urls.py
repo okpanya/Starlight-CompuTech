@@ -569,6 +569,34 @@ path(
         views.course_assigned_lecturers,
         name='course_assigned_lecturers'
     ),
+    
+        # ==========================================
+    # SUPER ADMINISTRATOR LEARNING TOPICS
+    # ==========================================
+
+    path(
+        'superadmin/courses/<int:course_id>/topics/',
+        views.course_learning_topics,
+        name='course_learning_topics'
+    ),
+
+    path(
+        'superadmin/courses/<int:course_id>/topics/add/',
+        views.add_learning_topic,
+        name='add_learning_topic'
+    ),
+
+    path(
+        'superadmin/topics/<int:topic_id>/edit/',
+        views.edit_learning_topic,
+        name='edit_learning_topic'
+    ),
+
+    path(
+        'superadmin/topics/<int:topic_id>/delete/',
+        views.delete_learning_topic,
+        name='delete_learning_topic'
+    ),
 
 
 

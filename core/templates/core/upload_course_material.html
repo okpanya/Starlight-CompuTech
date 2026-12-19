@@ -186,6 +186,26 @@
 
         </div>
 
+
+                <div class="form-group">
+
+            <label for="{{ form.topic.id_for_label }}">
+                Select Learning Topic
+            </label>
+
+            {{ form.topic }}
+
+            <small class="help-text">
+                Select the learning topic this material belongs to.
+                You can leave this blank for general course materials.
+            </small>
+
+            {% for error in form.topic.errors %}
+                <div class="error">{{ error }}</div>
+            {% endfor %}
+
+        </div>
+
         <div class="form-group">
 
             <label for="{{ form.title.id_for_label }}">

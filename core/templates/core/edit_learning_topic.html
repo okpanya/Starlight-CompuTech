@@ -1,0 +1,125 @@
+
+
+<style>
+    .form-container {
+        max-width: 750px;
+        margin: 35px auto;
+        padding: 25px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .form-header {
+        background: #1e293b;
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-sizing: border-box;
+    }
+
+    .form-check-input {
+        width: 18px;
+        height: 18px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 11px 17px;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .save-button { background: #2563eb; }
+    .back-button { background: #475569; }
+</style>
+
+<div class="form-container">
+
+    <div class="form-header">
+
+        <h2>Edit Learning Topic</h2>
+
+        <p>
+            <strong>Course:</strong> {{ course.name }}
+        </p>
+
+        <p>
+            <strong>Topic:</strong> {{ topic.title }}
+        </p>
+
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {% for field in form %}
+
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <p style="color: #dc2626;">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+        {% endfor %}
+
+        <div class="form-actions">
+
+            <button type="submit" class="btn save-button">
+                Update Learning Topic
+            </button>
+
+            <a href="{% url 'course_learning_topics' course.id %}"
+               class="btn back-button">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+

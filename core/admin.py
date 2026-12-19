@@ -5,6 +5,9 @@ from .models import (
     StudentProfile,
     SuperAdminProfile,
     Course,
+    CourseMaterial,
+    LearningTopic,
+    PracticalExercise,
 )
 
 
@@ -81,4 +84,110 @@ class CourseAdmin(admin.ModelAdmin):
 admin.site.site_header = "StarLight CompuTech Administrator"
 admin.site.site_title = "StarLight CompuTech Administrator"
 admin.site.index_title = "Welcome to StarLight CompuTech"
+
+
+# ==========================================
+# COURSE MATERIAL ADMIN
+# ==========================================
+
+@admin.register(CourseMaterial)
+class CourseMaterialAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'title',
+        'course',
+        'topic',
+        'uploaded_by',
+        'is_active',
+        'uploaded_at',
+    )
+
+    list_filter = (
+        'course',
+        'topic',
+        'is_active',
+    )
+
+    search_fields = (
+        'title',
+        'description',
+        'course__name',
+        'topic__title',
+    )
+
+    list_editable = ('is_active',)
+
+
+# ==========================================
+# LEARNING TOPIC ADMIN
+# ==========================================
+
+@admin.register(LearningTopic)
+class LearningTopicAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'title',
+        'course',
+        'order',
+        'is_active',
+        'created_at',
+    )
+
+    list_filter = (
+        'course',
+        'is_active',
+    )
+
+    search_fields = (
+        'title',
+        'description',
+        'course__name',
+        'course__course_code',
+    )
+
+    list_editable = (
+        'order',
+        'is_active',
+    )
+
+
+# ==========================================
+# PRACTICAL EXERCISE ADMIN
+# ==========================================
+
+@admin.register(PracticalExercise)
+class PracticalExerciseAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'title',
+        'topic',
+        'language',
+        'order',
+        'is_active',
+        'created_at',
+    )
+
+    list_filter = (
+        'language',
+        'is_active',
+        'topic__course',
+    )
+
+    search_fields = (
+        'title',
+        'instructions',
+        'topic__title',
+        'topic__course__name',
+    )
+
+    list_editable = (
+        'order',
+        'is_active',
+    )
+
+    list_select_related = (
+        'topic',
+        'topic__course',
+    )
+
 

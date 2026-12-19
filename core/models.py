@@ -413,7 +413,16 @@ class CourseMaterial(models.Model):
         on_delete=models.CASCADE,
         related_name='materials'
     )
-
+    
+    topic = models.ForeignKey(
+        'LearningTopic',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='materials'
+    )
+    
+    
     title = models.CharField(max_length=200)
 
     description = models.TextField(blank=True)
@@ -438,6 +447,119 @@ class CourseMaterial(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.course.name}"
+    
+    
+# ==========================================
+# LEARNING TOPICS
+# ==========================================
+
+class LearningTopic(models.Model):
+
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE,
+        related_name='learning_topics'
+    )
+
+    title = models.CharField(
+        max_length=200
+    )
+
+    description = models.TextField(
+        blank=True
+    )
+
+    order = models.PositiveIntegerField(
+        default=1
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"{self.course.name} - {self.title}"
+    
+    
+# ==========================================
+# PRACTICAL EXERCISES
+# ==========================================
+
+class PracticalExercise(models.Model):
+
+    LANGUAGE_CHOICES = [
+        ('python', 'Python'),
+        ('html', 'HTML'),
+        ('css', 'CSS'),
+        ('javascript', 'JavaScript'),
+        ('sql', 'SQL'),
+        ('java', 'Java'),
+        ('cpp', 'C++'),
+        ('c', 'C'),
+        ('php', 'PHP'),
+        ('other', 'Other'),
+    ]
+
+    topic = models.ForeignKey(
+        LearningTopic,
+        on_delete=models.CASCADE,
+        related_name='exercises'
+    )
+
+    title = models.CharField(
+        max_length=200
+    )
+
+    instructions = models.TextField()
+
+    language = models.CharField(
+        max_length=30,
+        choices=LANGUAGE_CHOICES,
+        default='python'
+    )
+
+    starter_code = models.TextField(
+        blank=True
+    )
+
+    expected_output = models.TextField(
+        blank=True
+    )
+
+    order = models.PositiveIntegerField(
+        default=1
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    class Meta:
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"{self.topic.title} - {self.title}"
+
+
 
 
     

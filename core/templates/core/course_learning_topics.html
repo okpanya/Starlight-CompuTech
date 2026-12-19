@@ -1,0 +1,274 @@
+
+
+
+<style>
+    .page-container {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        background: #1e293b;
+        color: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .page-header h2 {
+        margin: 0 0 10px;
+    }
+
+    .stats-card {
+        background: #f1f5f9;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .search-form input {
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        min-width: 220px;
+    }
+
+    .topic-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        padding: 20px;
+        margin-bottom: 15px;
+    }
+
+    .topic-card h3 {
+        margin-top: 0;
+        color: #1e293b;
+    }
+
+    .topic-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .btn-primary { background: #2563eb; }
+    .btn-secondary { background: #475569; }
+    .btn-warning { background: #d97706; }
+    .btn-danger { background: #dc2626; }
+
+    .btn:hover {
+        opacity: 0.9;
+    }
+
+    .status-active {
+        color: #15803d;
+        font-weight: bold;
+    }
+
+    .status-inactive {
+        color: #dc2626;
+        font-weight: bold;
+    }
+
+    .empty-state {
+        background: #f8fafc;
+        padding: 35px;
+        text-align: center;
+        border-radius: 8px;
+        color: #64748b;
+    }
+
+    @media (max-width: 600px) {
+        .search-form {
+            width: 100%;
+        }
+
+        .search-form input {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+
+    .topic-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        padding: 0 16px;
+        box-sizing: border-box;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        line-height: 1;
+        cursor: pointer;
+    }
+    
+    .edit-topic-btn {
+        background-color: #ffc107;
+        color: #212529;
+    }
+    
+    .edit-topic-btn:hover {
+        background-color: #e0a800;
+    }
+
+</style>
+
+<div class="page-container">
+
+    <div class="page-header">
+
+        <h2>Learning Topics Management</h2>
+
+        <p>
+            <strong>Course:</strong> {{ course.name }}
+        </p>
+
+        <p>
+            <strong>Course Code:</strong> {{ course.course_code }}
+        </p>
+
+    </div>
+
+    <div class="stats-card">
+
+        <h3>Total Learning Topics: {{ total_topics }}</h3>
+
+    </div>
+
+    <div class="toolbar">
+
+        <a href="{% url 'add_learning_topic' course.id %}"
+           class="btn btn-primary">
+            + Add Learning Topic
+        </a>
+
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search learning topics..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit" class="btn btn-secondary">
+                Search
+            </button>
+
+            <a href="{% url 'course_learning_topics' course.id %}"
+               class="btn btn-warning">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+    {% for topic in topics %}
+
+        <div class="topic-card">
+
+            <h3>
+                {{ topic.order }}. {{ topic.title }}
+            </h3>
+
+            <p>
+                {{ topic.description|default:"No description provided." }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+
+                {% if topic.is_active %}
+                    <span class="status-active">Active</span>
+                {% else %}
+                    <span class="status-inactive">Inactive</span>
+                {% endif %}
+            </p>
+
+            <p>
+                <strong>Practical Exercises:</strong>
+                {{ topic.exercises.count }}
+            </p>
+
+            <p>
+                <strong>Learning Materials:</strong>
+                {{ topic.materials.count }}
+            </p>
+
+            <div class="topic-actions">
+
+                <a href="{% url 'edit_learning_topic' topic.id %}" class="topic-action-btn edit-topic-btn">
+                    Edit Topic
+                </a>
+
+
+                <form method="POST"
+                      action="{% url 'delete_learning_topic' topic.id %}"
+                      onsubmit="return confirm('Are you sure you want to delete this topic? Its associated exercises will also be deleted.');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-danger">
+                        Delete Topic
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-state">
+
+            <h3>No Learning Topics Found</h3>
+
+            <p>
+                There are currently no learning topics for this course.
+                Add your first topic to get started.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+    <a href="{% url 'course_management' %}"
+       class="btn btn-secondary">
+        Back to Course Management
+    </a>
+
+</div>
+

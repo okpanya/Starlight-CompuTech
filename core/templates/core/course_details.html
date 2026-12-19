@@ -254,7 +254,7 @@
 
     </div>
 
-    <!-- COURSE STATISTICS -->
+    
 
     
 <div class="stats">
@@ -287,6 +287,27 @@
             View Learning Materials
         </a>
     </div>
+
+    <!-- LEARNING TOPICS -->
+<div class="stat-card">
+
+    <h3>Learning Topics</h3>
+
+    <div class="stat-number">{{ total_topics }}</div>
+
+    <p>
+        Organize this course into learning topics
+        and manage their practical exercises.
+    </p>
+
+    <a
+        href="{% url 'course_learning_topics' course.id %}"
+        class="button enrollment-button"
+    >
+        Manage Learning Topics
+    </a>
+
+</div>
 
     <!-- ASSIGNED LECTURERS -->
     <div class="stat-card">
